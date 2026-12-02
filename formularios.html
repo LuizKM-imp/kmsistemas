@@ -157,6 +157,7 @@
         <div class="tab-navigation">
             <button id="btnTabHomologacao" class="tab-button active">Homologação de Boletos</button>
             <button id="btnTabCnpj" class="tab-button">Adição de CNPJ</button>
+            <button id="btnTabTributacao" class="tab-button"></button>
         </div>
 
         <!-- ABA DE HOMOLOGAÇÃO (MODIFICADA) -->
@@ -250,6 +251,79 @@
             </div>
              <div class="resultado-wrapper" style="margin-top: 1rem;"><textarea id="resultadoCnpj" readonly></textarea></div>
         </div>
+
+        <div id="tributacao-container" class="hidden">
+            <h1 id="tributacao-titulo"></h1>
+            <div class="section-block">
+                <div class="section-header">TIPO DE SERVIÇO</div>
+                <div class="section-body">
+                    <div class="form-group">
+                        <label for="tributacao-tipo-servico">Serviço</label>
+                        <select id="tributacao-tipo-servico">
+                            <option value="mudanca">Mudança de Regime Tributário</option>
+                            <option value="alteracao">Alteração de Tributação</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="section-block">
+                <div class="section-header">DADOS DO RELACIONAMENTO</div>
+                <div class="section-body">
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_data">Data</label><input type="date" id="trib_data" required></div>
+                        <div class="form-group col"><label for="trib_prazo">Prazo de entrega (em dias)</label><input type="text" id="trib_prazo" inputmode="numeric"></div>
+                        <div class="form-group col"><label for="trib_horas">Horas para implantação</label><input type="text" id="trib_horas"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_cliente">Cliente</label><input type="text" id="trib_cliente" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_patrocinador">Patrocinador</label><input type="text" id="trib_patrocinador"></div>
+                        <div class="form-group col"><label for="trib_telefone_patrocinador">Telefone do patrocinador</label><input type="tel" id="trib_telefone_patrocinador" class="mask-phone"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_contato">Contato</label><input type="text" id="trib_contato"></div>
+                        <div class="form-group col"><label for="trib_telefone_contato">Telefone do contato</label><input type="tel" id="trib_telefone_contato" class="mask-phone"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-block">
+                <div class="section-header">INFORMAÇÕES PARA INCLUSÃO</div>
+                <div class="section-body">
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_razao_social">Razão social</label><input type="text" id="trib_razao_social" required></div>
+                        <div class="form-group col"><label for="trib_nome_fantasia">Nome fantasia</label><input type="text" id="trib_nome_fantasia"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <label for="trib_cnpj">CNPJ</label><input type="text" id="trib_cnpj" class="mask-cnpj" required>
+                            <div class="cnpj-status"></div>
+                        </div>
+                        <div class="form-group col"><label for="trib_inscricao_estadual">Inscrição estadual</label><input type="text" id="trib_inscricao_estadual"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-block">
+                <div class="section-header">TRIBUTAÇÃO</div>
+                <div id="tributacao-mudanca" class="section-body">
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_regime_atual">Regime tributário atual</label><select id="trib_regime_atual" required></select></div>
+                        <div class="form-group col"><label for="trib_regime_novo">Novo regime tributário</label><select id="trib_regime_novo" required></select></div>
+                    </div>
+                    <div class="form-group"><label for="trib_observacoes_mudanca">Observações</label><textarea id="trib_observacoes_mudanca"></textarea></div>
+                </div>
+                <div id="tributacao-alteracao" class="section-body hidden">
+                    <div class="form-group"><label for="trib_regime">Regime tributário</label><select id="trib_regime" required></select></div>
+                    <div class="form-group"><label for="trib_observacoes_alteracao">Observações (descreva as alterações que precisam ser feitas)</label><textarea id="trib_observacoes_alteracao"></textarea></div>
+                </div>
+            </div>
+            <div class="botoes-acao">
+                <button type="button" class="btn" id="btnImprimirTributacao" style="background-color: var(--dark-color);">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"></path></svg>
+                    Imprimir / Salvar PDF
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Conteúdo de Impressão e Templates ocultos -->
@@ -259,21 +333,107 @@
     <template id="template-conta"><div class="conta-bloco"><button type="button" class="btn btn-remover btn-remover-conta" style="background:transparent;color:var(--danger-color);position:absolute;top:0.5rem;right:0.5rem;" title="Remover Conta"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"></path></svg></button><div class="banco-group"><div class="form-group"><label>Banco</label><select name="banco_nome_select" required></select></div><div class="banco-logo"></div></div><div class="form-group hidden outro-banco-wrapper"><label>Qual banco?</label><input type="text" name="banco_nome_outro" placeholder="Digite o nome do banco"></div><div class="form-group"><label>Agência</label><input type="text" name="banco_agencia" required></div><div class="form-group"><label>Conta</label><input type="text" name="banco_conta" required></div><div class="form-group"><label>Tipo de Integração</label><select name="integracao_tipo"><option value="API">API</option><option value="Remessa e Retorno">Remessa e Retorno</option></select></div><div class="form-group"><label>Nome do gerente</label><input type="text" name="banco_gerente"></div><div class="form-group"><label>Telefone do gerente</label><input type="tel" name="banco_telefone" class="mask-phone"></div><div class="form-group"><label>E-mail do gerente</label><input type="email" name="banco_email"></div></div></template>
 
 <script>
+    const TRIBUTACAO_TAB_NAME = 'Tributação';
+    const REGIMES_TRIBUTARIOS = [
+        'Simples Nacional',
+        'Simples Nacional Híbrido',
+        'Simples Nacional com Excesso de Sublimite',
+        'Lucro Presumido',
+        'Lucro Real',
+        'MEI'
+    ];
+
     document.addEventListener('DOMContentLoaded', function() {
         
         // ===== LÓGICA DAS ABAS =====
         const btnTabHomologacao = document.getElementById('btnTabHomologacao');
         const btnTabCnpj = document.getElementById('btnTabCnpj');
+        const btnTabTributacao = document.getElementById('btnTabTributacao');
         const homologacaoContainer = document.getElementById('homologacao-container');
         const cnpjContainer = document.getElementById('cnpj-container');
-        function switchTab(activeTab, inactiveTab, activeContainer, inactiveContainer) {
-            activeTab.classList.add('active');
-            inactiveTab.classList.remove('active');
-            activeContainer.classList.remove('hidden');
-            inactiveContainer.classList.add('hidden');
+        const tributacaoContainer = document.getElementById('tributacao-container');
+        btnTabTributacao.textContent = TRIBUTACAO_TAB_NAME;
+        document.getElementById('tributacao-titulo').textContent = TRIBUTACAO_TAB_NAME;
+        function switchTab(activeTab, activeContainer) {
+            [[btnTabHomologacao, homologacaoContainer], [btnTabCnpj, cnpjContainer], [btnTabTributacao, tributacaoContainer]].forEach(([tab, container]) => {
+                tab.classList.toggle('active', tab === activeTab);
+                container.classList.toggle('hidden', container !== activeContainer);
+            });
         }
-        btnTabHomologacao.addEventListener('click', () => switchTab(btnTabHomologacao, btnTabCnpj, homologacaoContainer, cnpjContainer));
-        btnTabCnpj.addEventListener('click', () => switchTab(btnTabCnpj, btnTabHomologacao, cnpjContainer, homologacaoContainer));
+        btnTabHomologacao.addEventListener('click', () => switchTab(btnTabHomologacao, homologacaoContainer));
+        btnTabCnpj.addEventListener('click', () => switchTab(btnTabCnpj, cnpjContainer));
+        btnTabTributacao.addEventListener('click', () => switchTab(btnTabTributacao, tributacaoContainer));
+
+        // ===== LÓGICA PARA A ABA DE TRIBUTAÇÃO =====
+        const tipoServicoTributacao = document.getElementById('tributacao-tipo-servico');
+        const mudancaTributacao = document.getElementById('tributacao-mudanca');
+        const alteracaoTributacao = document.getElementById('tributacao-alteracao');
+        const camposRegimeMudanca = [document.getElementById('trib_regime_atual'), document.getElementById('trib_regime_novo')];
+        const campoRegimeAlteracao = document.getElementById('trib_regime');
+        [...camposRegimeMudanca, campoRegimeAlteracao].forEach(select => {
+            select.add(new Option('Selecione...', ''));
+            REGIMES_TRIBUTARIOS.forEach(regime => select.add(new Option(regime, regime)));
+        });
+        function atualizarTipoServicoTributacao() {
+            const isMudanca = tipoServicoTributacao.value === 'mudanca';
+            mudancaTributacao.classList.toggle('hidden', !isMudanca);
+            alteracaoTributacao.classList.toggle('hidden', isMudanca);
+            camposRegimeMudanca.forEach(select => { select.required = isMudanca; });
+            campoRegimeAlteracao.required = !isMudanca;
+        }
+        tipoServicoTributacao.addEventListener('change', atualizarTipoServicoTributacao);
+        atualizarTipoServicoTributacao();
+        aplicarMascaras(tributacaoContainer);
+        const cnpjTributacaoInput = document.getElementById('trib_cnpj');
+        cnpjTributacaoInput.addEventListener('input', () => {
+            const digitos = cnpjTributacaoInput.value.replace(/\D/g, '');
+            cnpjTributacaoInput.setCustomValidity(digitos && digitos.length !== 14 ? 'CNPJ precisa ter 14 dígitos.' : '');
+        });
+        document.getElementById('btnImprimirTributacao').addEventListener('click', () => {
+            const primeiroInvalido = tributacaoContainer.querySelector('[required]:invalid');
+            if (primeiroInvalido) {
+                primeiroInvalido.reportValidity();
+                return;
+            }
+            if (gerarConteudoImpressaoTributacao()) window.print();
+        });
+
+        function gerarConteudoImpressaoTributacao() {
+            const getVal = id => document.getElementById(id).value.trim();
+            const escapeHTML = value => value.replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+            const getPrintVal = id => {
+                const input = document.getElementById(id);
+                if (input.type === 'date' && input.value) {
+                    const [ano, mes, dia] = input.value.split('-');
+                    return `${dia}/${mes}/${ano}`;
+                }
+                return escapeHTML(getVal(id)).replace(/\n/g, '<br>') || '<em>Não preenchido</em>';
+            };
+            const isMudanca = tipoServicoTributacao.value === 'mudanca';
+            const tipoServico = tipoServicoTributacao.options[tipoServicoTributacao.selectedIndex].text;
+            const dataAtual = new Date().toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
+            const logoUrl = document.getElementById('mainLogo').src;
+            const camposRelacionamento = [
+                ['Data', 'trib_data'], ['Prazo de entrega (em dias)', 'trib_prazo'], ['Horas para implantação', 'trib_horas'],
+                ['Cliente', 'trib_cliente'], ['Patrocinador', 'trib_patrocinador'], ['Telefone do patrocinador', 'trib_telefone_patrocinador'],
+                ['Contato', 'trib_contato'], ['Telefone do contato', 'trib_telefone_contato']
+            ];
+            const camposEmpresa = [
+                ['Razão social', 'trib_razao_social'], ['Nome fantasia', 'trib_nome_fantasia'],
+                ['CNPJ', 'trib_cnpj'], ['Inscrição estadual', 'trib_inscricao_estadual']
+            ];
+            const renderCampos = campos => campos.map(([label, id]) => `<p><strong>${label}:</strong> ${getPrintVal(id)}</p>`).join('');
+            let camposEspecificos;
+            if (isMudanca) {
+                camposEspecificos = `<p><strong>Regime tributário atual:</strong> ${getPrintVal('trib_regime_atual')}</p><p><strong>Novo regime tributário:</strong> ${getPrintVal('trib_regime_novo')}</p><p><strong>Observações:</strong> ${getPrintVal('trib_observacoes_mudanca')}</p>`;
+            } else {
+                camposEspecificos = `<p><strong>Regime tributário:</strong> ${getPrintVal('trib_regime')}</p><p><strong>Observações:</strong> ${getPrintVal('trib_observacoes_alteracao')}</p>`;
+            }
+            document.getElementById('print-output').innerHTML = `<div class="print-cnpj-wrapper"><div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${TRIBUTACAO_TAB_NAME}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES PARA INCLUSÃO</h2>${renderCampos(camposEmpresa)}</div><div class="print-cnpj-section"><h2>TRIBUTAÇÃO</h2>${camposEspecificos}</div></div></div>`;
+            return true;
+        }
         
         // ===== CÓDIGO PARA FORMULÁRIO DE HOMOLOGAÇÃO DE CONTAS =====
         const empresasContainer = document.getElementById('empresasContainer');
@@ -432,6 +592,7 @@
             if (!statusEl) return;
             const homologacaoBlock = cnpjInput.closest('.empresa-bloco');
             const adicaoCnpjBlock = cnpjInput.closest('#cnpj-container');
+            const tributacaoBlock = cnpjInput.closest('#tributacao-container');
             statusEl.textContent = 'Buscando...';
             statusEl.className = 'cnpj-status';
             try {
@@ -452,6 +613,15 @@
                     if (razaoSocialInput) razaoSocialInput.value = data.razao_social || '';
                     if (nomeFantasiaInput) nomeFantasiaInput.value = data.nome_fantasia || '';
                     if (clienteInput) clienteInput.value = data.nome_fantasia || data.razao_social || '';
+                } else if (tributacaoBlock) {
+                    const razaoSocialInput = tributacaoBlock.querySelector('#trib_razao_social');
+                    const nomeFantasiaInput = tributacaoBlock.querySelector('#trib_nome_fantasia');
+                    const clienteInput = tributacaoBlock.querySelector('#trib_cliente');
+                    const inscricaoEstadualInput = tributacaoBlock.querySelector('#trib_inscricao_estadual');
+                    if (razaoSocialInput) razaoSocialInput.value = data.razao_social || '';
+                    if (nomeFantasiaInput) nomeFantasiaInput.value = data.nome_fantasia || '';
+                    if (clienteInput) clienteInput.value = data.nome_fantasia || data.razao_social || '';
+                    if (inscricaoEstadualInput) inscricaoEstadualInput.value = data.inscricao_estadual?.[0]?.inscricao_estadual || '';
                 }
                 statusEl.textContent = 'Dados preenchidos!';
                 setTimeout(() => statusEl.textContent = '', 3000);
@@ -476,3 +646,4 @@
 
 </body>
 </html>
+
