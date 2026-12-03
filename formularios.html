@@ -486,6 +486,17 @@
             select.add(new Option('Selecione...', ''));
             REGIMES_TRIBUTARIOS.forEach(regime => select.add(new Option(regime, regime)));
         });
+        function atualizarRegimesDisponiveis() {
+            const [regimeAtual, regimeNovo] = camposRegimeMudanca.map(select => select.value);
+            camposRegimeMudanca[0].querySelectorAll('option').forEach(option => {
+                option.disabled = Boolean(option.value && option.value === regimeNovo);
+            });
+            camposRegimeMudanca[1].querySelectorAll('option').forEach(option => {
+                option.disabled = Boolean(option.value && option.value === regimeAtual);
+            });
+        }
+        camposRegimeMudanca.forEach(select => select.addEventListener('change', atualizarRegimesDisponiveis));
+        atualizarRegimesDisponiveis();
         function obterNomeTipoServicoTributacao() {
             return tipoServicoTributacao.options[tipoServicoTributacao.selectedIndex].text;
         }
@@ -579,7 +590,7 @@
             } else {
                 camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime"><strong>Regime tributário</strong><span>${getPrintVal('trib_regime')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_alteracao')}</p></div>`;
             }
-            document.getElementById('print-output').innerHTML = `<div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${TRIBUTACAO_TAB_NAME}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content print-tributacao-dados"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES</h2>${renderCampos(camposEmpresa)}</div></div><div class="print-tributacao"><h2>${tipoServico}</h2>${camposEspecificos}</div>`;
+            document.getElementById('print-output').innerHTML = `<div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${tipoServico}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content print-tributacao-dados"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES</h2>${renderCampos(camposEmpresa)}</div></div><div class="print-tributacao"><h2>${tipoServico}</h2>${camposEspecificos}</div>`;
             return true;
         }
         
