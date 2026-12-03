@@ -146,6 +146,77 @@
             .print-banco-info { display: flex; align-items: center; gap: 15px; padding: 10px; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 1rem; }
             .print-banco-info img { height: 64px; width: auto; max-width: 100px; object-fit: contain; }
             .print-banco-info span { font-size: 12pt; font-weight: 600; }
+            .print-tributacao {
+                column-span: all;
+                margin-top: 1.25rem;
+                padding: 1rem 1.2rem;
+                border: 1px solid #cbdcc4;
+                border-left: 5px solid var(--primary-color);
+                border-radius: var(--border-radius);
+                background-color: #ffffff;
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+            .print-tributacao h2 {
+                margin: 0 0 0.8rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid #dce8d7;
+                color: var(--dark-color);
+                font-size: 13pt;
+                letter-spacing: 0.04em;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+            .print-tributacao-regimes { display: flex; gap: 0.8rem; }
+            .print-tributacao-regime {
+                flex: 1 1 0;
+                margin: 0;
+                padding: 0.7rem 0.8rem;
+                border: 1px solid #dce8d7;
+                border-radius: 4px;
+                background-color: #fff;
+                break-inside: avoid;
+            }
+            .print-tributacao-regime strong {
+                display: block;
+                margin-bottom: 0.3rem;
+                color: #56704d;
+                font-size: 8pt;
+                text-transform: uppercase;
+            }
+            .print-tributacao-regime span.print-tributacao-novo {
+                display: inline-block;
+                margin-right: 0.2rem;
+                padding: 0.1rem 0.38rem;
+                border-radius: 3px;
+                background-color: #17663d;
+                color: #fff;
+                font-size: 9pt;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+            }
+            .print-tributacao-regime span { font-size: 11pt; font-weight: 600; }
+            .print-tributacao-observacoes {
+                margin-top: 0.8rem;
+                padding-top: 0.7rem;
+                border-top: 1px solid #dce8d7;
+                font-size: 9pt;
+            }
+            .print-tributacao-observacoes strong {
+                display: block;
+                color: #56704d;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+            .print-tributacao-observacoes p {
+                margin: 0.3rem 0 0;
+                line-height: 1.5;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                word-break: normal;
+                orphans: 3;
+                widows: 3;
+            }
         }
     </style>
 </head>
@@ -288,17 +359,19 @@
                 </div>
             </div>
             <div class="section-block">
-                <div class="section-header">INFORMAÇÕES PARA INCLUSÃO</div>
+                <div class="section-header">INFORMAÇÕES</div>
                 <div class="section-body">
-                    <div class="form-row">
-                        <div class="form-group col"><label for="trib_razao_social">Razão social</label><input type="text" id="trib_razao_social" required></div>
-                        <div class="form-group col"><label for="trib_nome_fantasia">Nome fantasia</label><input type="text" id="trib_nome_fantasia"></div>
-                    </div>
                     <div class="form-row">
                         <div class="form-group col">
                             <label for="trib_cnpj">CNPJ</label><input type="text" id="trib_cnpj" class="mask-cnpj" required>
                             <div class="cnpj-status"></div>
                         </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col"><label for="trib_razao_social">Razão social</label><input type="text" id="trib_razao_social" required></div>
+                        <div class="form-group col"><label for="trib_nome_fantasia">Nome fantasia</label><input type="text" id="trib_nome_fantasia"></div>
+                    </div>
+                    <div class="form-row">
                         <div class="form-group col"><label for="trib_inscricao_estadual">Inscrição estadual</label><input type="text" id="trib_inscricao_estadual"></div>
                     </div>
                 </div>
@@ -427,11 +500,11 @@
             const renderCampos = campos => campos.map(([label, id]) => `<p><strong>${label}:</strong> ${getPrintVal(id)}</p>`).join('');
             let camposEspecificos;
             if (isMudanca) {
-                camposEspecificos = `<p><strong>Regime tributário atual:</strong> ${getPrintVal('trib_regime_atual')}</p><p><strong>Novo regime tributário:</strong> ${getPrintVal('trib_regime_novo')}</p><p><strong>Observações:</strong> ${getPrintVal('trib_observacoes_mudanca')}</p>`;
+                camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime"><strong>Regime tributário atual</strong><span>${getPrintVal('trib_regime_atual')}</span></p><p class="print-tributacao-regime"><strong><span class="print-tributacao-novo">Novo</span> regime tributário</strong><span>${getPrintVal('trib_regime_novo')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_mudanca')}</p></div>`;
             } else {
-                camposEspecificos = `<p><strong>Regime tributário:</strong> ${getPrintVal('trib_regime')}</p><p><strong>Observações:</strong> ${getPrintVal('trib_observacoes_alteracao')}</p>`;
+                camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime"><strong>Regime tributário</strong><span>${getPrintVal('trib_regime')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_alteracao')}</p></div>`;
             }
-            document.getElementById('print-output').innerHTML = `<div class="print-cnpj-wrapper"><div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${TRIBUTACAO_TAB_NAME}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES PARA INCLUSÃO</h2>${renderCampos(camposEmpresa)}</div><div class="print-cnpj-section"><h2>TRIBUTAÇÃO</h2>${camposEspecificos}</div></div></div>`;
+            document.getElementById('print-output').innerHTML = `<div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${TRIBUTACAO_TAB_NAME}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES</h2>${renderCampos(camposEmpresa)}</div></div><div class="print-tributacao"><h2>TRIBUTAÇÃO</h2>${camposEspecificos}</div>`;
             return true;
         }
         
