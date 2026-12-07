@@ -71,6 +71,9 @@
         .form-row { display: flex; flex-wrap: wrap; gap: 1.5rem; }
         .form-group.col { flex: 1 1 0; min-width: 250px; }
         .form-group label { color: #555; }
+        .cliente-destaque { margin-bottom: 1.35rem; padding: 1rem 1.1rem; border: 1px solid #b8d8c2; border-left: 4px solid var(--primary-color); border-radius: var(--border-radius); background: #f4faf5; }
+        .cliente-destaque label { color: #245c3c; font-size: 1rem; }
+        .cliente-destaque input { min-height: 3rem; border-color: #8fbea0; font-size: 1.08rem; font-weight: 600; }
         .checkbox-group, .radio-group { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; }
         .checkbox-group label, .radio-group label { font-weight: normal; display: flex; align-items: center; gap: 0.5rem;}
         
@@ -82,10 +85,16 @@
         .cnpj-status {
             font-size: 0.8rem;
             margin-top: 0.25rem;
-            height: 1em;
+            min-height: 1em;
+            line-height: 1.35;
             color: var(--secondary-color);
             transition: color 0.3s;
         }
+        .cnpj-status.loading { min-height: 1.5rem; color: #315e42; }
+        .cnpj-loading { display: inline-flex; align-items: center; gap: 0.5rem; }
+        .cnpj-spinner { width: 1rem; height: 1rem; flex: 0 0 auto; border: 2px solid #cfe2d4; border-top-color: #168044; border-radius: 50%; animation: cnpj-spin 0.75s linear infinite; }
+        .cnpj-retry-btn { margin-left: 0.35rem; padding: 0; border: 0; background: transparent; color: #17663d; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+        @keyframes cnpj-spin { to { transform: rotate(360deg); } }
         .cnpj-status.error {
             color: var(--danger-color);
         }
@@ -160,6 +169,17 @@
                 overflow-wrap: anywhere;
             }
             .print-tributacao-dados .print-cnpj-section strong { color: #455b68; }
+            .print-cliente-destaque {
+                margin: 0 0 0.75rem;
+                padding: 0.65rem 0.75rem;
+                border: 1px solid #a9cdb3;
+                border-left: 4px solid #168044;
+                border-radius: 4px;
+                background: #f3f8f4;
+                break-inside: avoid;
+            }
+            .print-cliente-destaque span { display: block; margin-bottom: 0.2rem; color: #356548; font-size: 8pt; font-weight: 700; letter-spacing: 0.08em; }
+            .print-cliente-destaque strong { color: #183f29; font-size: 13pt; }
             
             /* 2. Os blocos das empresas fluirão naturalmente dentro das colunas */
             .print-empresa {
@@ -210,6 +230,16 @@
                 background-color: #fff;
                 break-inside: avoid;
             }
+            .print-tributacao-regime-atual {
+                border-color: #b8cbb2;
+                border-left: 3px solid #819a76;
+                background-color: #f6f9f5;
+            }
+            .print-tributacao-regime-novo {
+                border: 1.5px solid #789873;
+                border-left: 5px solid #17663d;
+                background-color: #edf5ee;
+            }
             .print-tributacao-regime strong {
                 display: block;
                 margin-bottom: 0.3rem;
@@ -217,18 +247,22 @@
                 font-size: 8pt;
                 text-transform: uppercase;
             }
+            .print-tributacao-regime-atual strong { color: #52664c; }
+            .print-tributacao-regime-novo strong { color: #275a36; font-size: 8.5pt; }
             .print-tributacao-regime span.print-tributacao-novo {
                 display: inline-block;
                 margin-right: 0.2rem;
-                padding: 0.1rem 0.38rem;
+                padding: 0.14rem 0.42rem;
                 border-radius: 3px;
                 background-color: #17663d;
                 color: #fff;
-                font-size: 9pt;
+                font-size: 8pt;
                 font-weight: 800;
                 letter-spacing: 0.04em;
             }
             .print-tributacao-regime span { font-size: 11pt; font-weight: 600; }
+            .print-tributacao-regime-atual span:not(.print-tributacao-novo) { color: #334b36; font-size: 11.5pt; font-weight: 700; }
+            .print-tributacao-regime-novo span:not(.print-tributacao-novo) { color: #17472b; font-size: 12pt; font-weight: 800; }
             .print-tributacao-observacoes {
                 margin-top: 0.8rem;
                 padding-top: 0.7rem;
@@ -250,6 +284,22 @@
                 orphans: 3;
                 widows: 3;
             }
+            .print-questionnaire {
+                column-span: all;
+                margin-top: 1rem;
+                padding: 0.9rem 1.1rem;
+                border: 1px solid #cbdcc4;
+                border-left: 5px solid #527a49;
+                border-radius: 6px;
+                background: #f7faf6;
+                color: #26352a;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-questionnaire h2 { margin: 0 0 0.7rem; color: #254a2d; font-size: 12pt; }
+            .print-questionnaire h3 { margin: 0.7rem 0 0.25rem; color: #48633f; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.04em; }
+            .print-questionnaire ol { margin: 0; padding-left: 1.35rem; }
+            .print-questionnaire li { margin: 0.2rem 0; font-size: 9pt; line-height: 1.35; }
         }
     </style>
 </head>
@@ -332,7 +382,7 @@
                     <div class="form-row">
                         <div class="form-group col">
                             <label>CNPJ</label><input type="text" id="cnpj_inc_cnpj" class="mask-cnpj">
-                            <div class="cnpj-status"></div>
+                            <div class="cnpj-status" role="status" aria-live="polite"></div>
                         </div>
                         <div class="form-group col"><label>Inscrição Estadual</label><input type="text" id="cnpj_inc_insc_est"></div>
                     </div>
@@ -374,12 +424,12 @@
                 <div class="section-header">DADOS DO RELACIONAMENTO</div>
                 <div class="section-body">
                     <div class="form-row">
+                        <div class="form-group col cliente-destaque"><label for="trib_cliente">Cliente</label><input type="text" id="trib_cliente" required></div>
+                    </div>
+                    <div class="form-row">
                         <div class="form-group col"><label for="trib_data">Data</label><input type="date" id="trib_data" required></div>
                         <div class="form-group col"><label for="trib_prazo">Prazo de entrega (em dias)</label><input type="text" id="trib_prazo" inputmode="numeric"></div>
                         <div class="form-group col"><label for="trib_horas">Horas para implantação</label><input type="text" id="trib_horas"></div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col"><label for="trib_cliente">Cliente</label><input type="text" id="trib_cliente" required></div>
                     </div>
                     <div class="form-row">
                         <div class="form-group col"><label for="trib_patrocinador">Patrocinador</label><input type="text" id="trib_patrocinador"></div>
@@ -397,7 +447,7 @@
                     <div class="form-row">
                         <div class="form-group col">
                             <label for="trib_cnpj">CNPJ</label><input type="text" id="trib_cnpj" class="mask-cnpj" required>
-                            <div class="cnpj-status"></div>
+                            <div class="cnpj-status" role="status" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="form-row">
@@ -420,19 +470,24 @@
                 </div>
                 <div id="tributacao-alteracao" class="section-body hidden">
                     <div class="form-group"><label for="trib_regime">Regime tributário</label><select id="trib_regime" required></select></div>
-                    <div class="form-group"><label for="trib_observacoes_alteracao">Observações (descreva as alterações que precisam ser feitas)</label><textarea id="trib_observacoes_alteracao"></textarea></div>
+                    <div class="form-group"><label for="trib_observacoes_alteracao">Observações <span aria-hidden="true" style="color: var(--danger-color);">(obrigatória)</span></label><textarea id="trib_observacoes_alteracao" required placeholder="Explique as alterações de tributação desejadas..."></textarea></div>
                 </div>
             </div>
             <div class="botoes-acao">
-                <button type="button" class="btn" id="btnGerarTextoTributacao" style="background-color: var(--success-color);">Gerar Texto</button>
                 <button type="button" class="btn" id="btnImprimirTributacao" style="background-color: var(--dark-color);">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"></path></svg>
                     Imprimir / Salvar PDF
                 </button>
             </div>
             <div class="resultado-wrapper">
-                <h2 style="margin-top: 2rem;">Texto para Copiar</h2>
-                <textarea id="resultadoTributacao" readonly placeholder="O texto para copiar aparecerá aqui..."></textarea>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:2rem;">
+                    <h2 style="margin:0;">Texto para Copiar</h2>
+                    <button type="button" class="btn" id="btnCopiarTextoTributacao" style="background-color:var(--success-color);" title="Copiar texto da solicitação">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+                        <span id="labelCopiarTextoTributacao">Copiar</span>
+                    </button>
+                </div>
+                <textarea id="resultadoTributacao" readonly placeholder="Preencha os campos; em Alteração de Tributação, informe as observações para gerar o texto."></textarea>
             </div>
         </div>
     </div>
@@ -449,6 +504,7 @@
         'Simples Nacional',
         'Simples Nacional Híbrido',
         'Simples Nacional com Excesso de Sublimite',
+        'Regime Normal',
         'Lucro Presumido',
         'Lucro Real',
         'MEI'
@@ -507,23 +563,31 @@
             alteracaoTributacao.classList.toggle('hidden', isMudanca);
             camposRegimeMudanca.forEach(select => { select.required = isMudanca; });
             campoRegimeAlteracao.required = !isMudanca;
+            document.getElementById('trib_observacoes_alteracao').required = !isMudanca;
+            atualizarTextoTributacao();
         }
         tipoServicoTributacao.addEventListener('change', atualizarTipoServicoTributacao);
         atualizarTipoServicoTributacao();
         aplicarMascaras(tributacaoContainer);
-        document.getElementById('btnGerarTextoTributacao').addEventListener('click', () => {
+        function atualizarTextoTributacao() {
             const isMudanca = tipoServicoTributacao.value === 'mudanca';
             const getVal = id => document.getElementById(id).value.trim() || 'Não preenchido';
+            const observacoesAlteracao = document.getElementById('trib_observacoes_alteracao').value.trim();
+            const campoResultado = document.getElementById('resultadoTributacao');
+            if (!isMudanca && !observacoesAlteracao) {
+                campoResultado.value = '';
+                return;
+            }
             const valorData = document.getElementById('trib_data').value;
             const data = valorData ? valorData.split('-').reverse().join('/') : 'Não preenchido';
             const linhas = [
                 'SOLICITAÇÃO DE TRIBUTAÇÃO',
                 '='.repeat(36),
                 `Tipo de serviço: ${obterNomeTipoServicoTributacao()}`,
+                `Cliente: ${getVal('trib_cliente')}`,
                 `Data: ${data}`,
                 `Prazo de entrega (em dias): ${getVal('trib_prazo')}`,
                 `Horas para implantação: ${getVal('trib_horas')}`,
-                `Cliente: ${getVal('trib_cliente')}`,
                 `CNPJ: ${getVal('trib_cnpj')}`,
                 `Razão social: ${getVal('trib_razao_social')}`,
                 `Nome fantasia: ${getVal('trib_nome_fantasia')}`,
@@ -541,7 +605,40 @@
                     `Observações: ${getVal('trib_observacoes_alteracao')}`
                 );
             }
-            document.getElementById('resultadoTributacao').value = linhas.join('\n');
+            campoResultado.value = linhas.join('\n');
+        }
+        tributacaoContainer.addEventListener('input', atualizarTextoTributacao);
+        tributacaoContainer.addEventListener('change', atualizarTextoTributacao);
+        atualizarTextoTributacao();
+
+        const btnCopiarTextoTributacao = document.getElementById('btnCopiarTextoTributacao');
+        const labelCopiarTextoTributacao = document.getElementById('labelCopiarTextoTributacao');
+        btnCopiarTextoTributacao.addEventListener('click', async () => {
+            atualizarTextoTributacao();
+            const campoObservacoes = document.getElementById('trib_observacoes_alteracao');
+            if (tipoServicoTributacao.value === 'alteracao' && !campoObservacoes.value.trim()) {
+                campoObservacoes.reportValidity();
+                campoObservacoes.focus();
+                return;
+            }
+            const texto = document.getElementById('resultadoTributacao').value;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(texto);
+                } else {
+                    const campoResultado = document.getElementById('resultadoTributacao');
+                    campoResultado.focus();
+                    campoResultado.select();
+                    if (!document.execCommand('copy')) throw new Error('Falha ao copiar');
+                }
+                labelCopiarTextoTributacao.textContent = 'Copiado!';
+            } catch (error) {
+                const campoResultado = document.getElementById('resultadoTributacao');
+                campoResultado.focus();
+                campoResultado.select();
+                labelCopiarTextoTributacao.textContent = 'Use Ctrl+C';
+            }
+            window.setTimeout(() => { labelCopiarTextoTributacao.textContent = 'Copiar'; }, 1800);
         });
         const cnpjTributacaoInput = document.getElementById('trib_cnpj');
         cnpjTributacaoInput.addEventListener('input', () => {
@@ -576,7 +673,7 @@
             const logoUrl = document.getElementById('mainLogo').src;
             const camposRelacionamento = [
                 ['Data', 'trib_data'], ['Prazo de entrega (em dias)', 'trib_prazo'], ['Horas para implantação', 'trib_horas'],
-                ['Cliente', 'trib_cliente'], ['Patrocinador', 'trib_patrocinador'], ['Telefone do patrocinador', 'trib_telefone_patrocinador'],
+                ['Patrocinador', 'trib_patrocinador'], ['Telefone do patrocinador', 'trib_telefone_patrocinador'],
                 ['Contato', 'trib_contato'], ['Telefone do contato', 'trib_telefone_contato']
             ];
             const camposEmpresa = [
@@ -586,11 +683,20 @@
             const renderCampos = campos => campos.map(([label, id]) => `<p><strong>${label}:</strong> ${getPrintVal(id)}</p>`).join('');
             let camposEspecificos;
             if (isMudanca) {
-                camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime"><strong>Regime tributário atual</strong><span>${getPrintVal('trib_regime_atual')}</span></p><p class="print-tributacao-regime"><strong><span class="print-tributacao-novo">Novo</span> regime tributário</strong><span>${getPrintVal('trib_regime_novo')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_mudanca')}</p></div>`;
+                camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime print-tributacao-regime-atual"><strong>Regime tributário atual</strong><span>${getPrintVal('trib_regime_atual')}</span></p><p class="print-tributacao-regime print-tributacao-regime-novo"><strong><span class="print-tributacao-novo">NOVO</span> regime tributário</strong><span>${getPrintVal('trib_regime_novo')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_mudanca')}</p></div>`;
             } else {
                 camposEspecificos = `<div class="print-tributacao-regimes"><p class="print-tributacao-regime"><strong>Regime tributário</strong><span>${getPrintVal('trib_regime')}</span></p></div><div class="print-tributacao-observacoes"><strong>Observações</strong><p>${getPrintVal('trib_observacoes_alteracao')}</p></div>`;
             }
-            document.getElementById('print-output').innerHTML = `<div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${tipoServico}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-cnpj-content print-tributacao-dados"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES</h2>${renderCampos(camposEmpresa)}</div></div><div class="print-tributacao"><h2>${tipoServico}</h2>${camposEspecificos}</div>`;
+            const clienteDestaque = `<div class="print-cliente-destaque"><span>CLIENTE</span><strong>${getPrintVal('trib_cliente')}</strong></div>`;
+            const regimeAtual = getVal('trib_regime_atual');
+            const regimeNovo = getVal('trib_regime_novo');
+            let quadroPerguntas = '';
+            if (isMudanca && regimeAtual === 'Simples Nacional' && regimeNovo === 'Simples Nacional Híbrido') {
+                quadroPerguntas = `<section class="print-questionnaire"><h2>Perguntas para a contabilidade do cliente</h2><h3>Impostos atuais</h3><ol><li>Quando se iniciará a cobrança dos novos tributos (CBS e IBS) por fora do DAS?</li><li>A vigência já está ativada no portal da Receita Federal?</li><li>Haverá alteração no CSOSN ou nos CSTs de PIS, COFINS e IPI?</li></ol><h3>Reforma tributária</h3><ol start="4"><li>Quais são o CST e a classificação tributária (cClassTrib) de CBS e IBS?</li><li>Em quais operações esses tributos devem ser aplicados?</li><li>Quais alíquotas devem ser aplicadas?</li><li>Qual é a atividade (CNAE) e o tipo de regime da empresa?</li></ol></section>`;
+            } else if (isMudanca && regimeAtual === 'Simples Nacional' && ['Regime Normal', 'Lucro Presumido', 'Lucro Real'].includes(regimeNovo)) {
+                quadroPerguntas = `<section class="print-questionnaire"><h2>Perguntas para a contabilidade do cliente</h2><h3>Impostos atuais</h3><ol><li>Haverá alteração nos CSTs de ICMS, IPI, PIS e COFINS? (Provavelmente haverá mudança em PIS e COFINS.)</li></ol><h3>Reforma tributária</h3><ol start="2"><li>Quais são o CST e a classificação tributária (cClassTrib) de CBS e IBS?</li><li>Em quais operações esses tributos devem ser aplicados?</li><li>Quais alíquotas devem ser aplicadas?</li></ol></section>`;
+            }
+            document.getElementById('print-output').innerHTML = `<div class="print-header"><img src="${logoUrl}" alt="Logo"><div class="print-title"><h1>${tipoServico}</h1><p>Emitido em: ${dataAtual}</p><p><strong>Tipo de serviço:</strong> ${tipoServico}</p></div></div><div class="print-tributacao-dados"><div class="print-cnpj-section"><h2>DADOS DO RELACIONAMENTO</h2>${clienteDestaque}${renderCampos(camposRelacionamento)}</div><div class="print-cnpj-section"><h2>INFORMAÇÕES</h2>${renderCampos(camposEmpresa)}</div></div><div class="print-tributacao"><h2>${tipoServico}</h2>${camposEspecificos}</div>${quadroPerguntas}`;
             return true;
         }
         
@@ -744,20 +850,149 @@
         aplicarMascaras(document.getElementById('cnpj-container'));
         
         // ===== LÓGICA DE BUSCA DE CNPJ (INALTERADO) =====
+        const consultasCnpjEmAndamento = new WeakMap();
         async function buscarDadosCNPJ(cnpjInput) {
             const cnpj = cnpjInput.value.replace(/\D/g, '');
+            if (cnpj.length !== 14) return;
+            if (consultasCnpjEmAndamento.get(cnpjInput) === cnpj) return;
             const formGroup = cnpjInput.closest('.form-group');
             const statusEl = formGroup.querySelector('.cnpj-status');
             if (!statusEl) return;
             const homologacaoBlock = cnpjInput.closest('.empresa-bloco');
             const adicaoCnpjBlock = cnpjInput.closest('#cnpj-container');
             const tributacaoBlock = cnpjInput.closest('#tributacao-container');
-            statusEl.textContent = 'Buscando...';
-            statusEl.className = 'cnpj-status';
+            const campoPrincipal = homologacaoBlock
+                ? homologacaoBlock.querySelector('[name="empresa_nome"]')
+                : adicaoCnpjBlock
+                    ? adicaoCnpjBlock.querySelector('#cnpj_inc_razao_social')
+                    : tributacaoBlock?.querySelector('#trib_razao_social');
+            if (cnpjInput.dataset.cnpjConsultado === cnpj && campoPrincipal?.value.trim()) return;
+            consultasCnpjEmAndamento.set(cnpjInput, cnpj);
+            statusEl.setAttribute('role', 'status');
+            statusEl.setAttribute('aria-live', 'polite');
+            const mostrarCarregando = mensagem => {
+                statusEl.className = 'cnpj-status loading';
+                statusEl.innerHTML = `<span class="cnpj-loading"><span class="cnpj-spinner" aria-hidden="true"></span><span>${mensagem}</span></span>`;
+            };
+            mostrarCarregando('Carregando consulta do CNPJ...');
             try {
-                const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
-                if (!response.ok) throw new Error('CNPJ não encontrado ou inválido.');
-                const data = await response.json();
+                let data;
+                let ultimoErro;
+                const maxTentativas = 3;
+                for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
+                    const controller = new AbortController();
+                    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
+                    try {
+                        const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`, {
+                            method: 'GET',
+                            headers: { 'Accept': 'application/json' },
+                            cache: 'no-store',
+                            signal: controller.signal
+                        });
+                        if (response.status === 400) {
+                            const erroCnpj = new Error('CNPJ inválido. Confira os 14 dígitos.');
+                            erroCnpj.fatal = true;
+                            throw erroCnpj;
+                        }
+                        if (response.status === 404) throw new Error('CNPJ não localizado na fonte principal.');
+                        if (!response.ok) {
+                            const erroHttp = new Error(`Consulta temporariamente indisponível (HTTP ${response.status}).`);
+                            erroHttp.tentarNovamente = response.status === 429 || response.status >= 500;
+                            throw erroHttp;
+                        }
+                        data = await response.json();
+                        break;
+                    } catch (error) {
+                        if (cnpjInput.value.replace(/\D/g, '') !== cnpj) return;
+                        ultimoErro = error;
+                        const falhaTemporaria = error.name === 'AbortError' || error instanceof TypeError || error.tentarNovamente;
+                        if (!falhaTemporaria || tentativa === maxTentativas) break;
+                        mostrarCarregando(`Conexão instável. Tentando novamente (${tentativa + 1}/${maxTentativas})...`);
+                        await new Promise(resolve => window.setTimeout(resolve, 650 * tentativa));
+                    } finally {
+                        window.clearTimeout(timeoutId);
+                    }
+                }
+                if (!data) {
+                    if (ultimoErro?.fatal) throw ultimoErro;
+                    mostrarCarregando('A consulta principal está instável. Tentando uma segunda fonte...');
+                    const controllerCnpja = new AbortController();
+                    const timeoutCnpja = window.setTimeout(() => controllerCnpja.abort(), 15000);
+                    try {
+                        const respostaCnpja = await fetch(`https://api.cnpja.com/v2/establishments/${cnpj}`, {
+                            method: 'GET',
+                            headers: { 'Accept': 'application/json' },
+                            cache: 'no-store',
+                            signal: controllerCnpja.signal
+                        });
+                        if (!respostaCnpja.ok) {
+                            const erroHttp = new Error(`A segunda fonte respondeu com HTTP ${respostaCnpja.status}.`);
+                            erroHttp.indisponivel = respostaCnpja.status === 429 || respostaCnpja.status >= 500;
+                            throw erroHttp;
+                        }
+                        const empresaCnpja = await respostaCnpja.json();
+                        if (!empresaCnpja.company?.legalName && !empresaCnpja.tradeName) throw new Error('A segunda fonte não retornou os dados cadastrais.');
+                        const telefoneCnpja = empresaCnpja.phones?.[0];
+                        data = {
+                            razao_social: empresaCnpja.company?.legalName || '',
+                            nome_fantasia: empresaCnpja.tradeName || '',
+                            ddd_telefone_1: telefoneCnpja ? `${telefoneCnpja.area || ''}${telefoneCnpja.number || ''}` : '',
+                            qsa: (empresaCnpja.company?.partners || []).map(socio => ({
+                                qualificacao_socio: socio.role?.label || '',
+                                nome_socio: socio.person?.legalName || ''
+                            })),
+                            inscricao_estadual: []
+                        };
+                    } catch (erroCnpja) {
+                        if (cnpjInput.value.replace(/\D/g, '') !== cnpj) return;
+                        mostrarCarregando('A segunda fonte também não respondeu. Tentando a última fonte...');
+                        const controllerOpenCnpj = new AbortController();
+                        const timeoutOpenCnpj = window.setTimeout(() => controllerOpenCnpj.abort(), 12000);
+                        try {
+                            const respostaOpenCnpj = await fetch(`https://kitana.opencnpj.com/cnpj/${cnpj}`, {
+                                method: 'GET',
+                                headers: { 'Accept': 'application/json' },
+                                cache: 'no-store',
+                                signal: controllerOpenCnpj.signal
+                            });
+                            if (!respostaOpenCnpj.ok) {
+                                const erroHttp = new Error(`A última fonte respondeu com HTTP ${respostaOpenCnpj.status}.`);
+                                erroHttp.indisponivel = respostaOpenCnpj.status === 429 || respostaOpenCnpj.status >= 500;
+                                throw erroHttp;
+                            }
+                            const payloadOpenCnpj = await respostaOpenCnpj.json();
+                            if (!payloadOpenCnpj.success || !payloadOpenCnpj.data) throw new Error('CNPJ não localizado nas fontes consultadas.');
+                            const empresaOpenCnpj = payloadOpenCnpj.data;
+                            data = {
+                                razao_social: empresaOpenCnpj.razaoSocial || '',
+                                nome_fantasia: empresaOpenCnpj.nomeFantasia || '',
+                                ddd_telefone_1: empresaOpenCnpj.telefone || '',
+                                qsa: (empresaOpenCnpj.socios || []).map(socio => ({
+                                    qualificacao_socio: socio.descricao || '',
+                                    nome_socio: socio.nomeSocio || ''
+                                })),
+                                inscricao_estadual: []
+                            };
+                        } catch (erroOpenCnpj) {
+                            if (cnpjInput.value.replace(/\D/g, '') !== cnpj) return;
+                            const falhaDeConexao = [erroCnpja, erroOpenCnpj].some(erro => erro.name === 'AbortError' || erro instanceof TypeError || erro.indisponivel);
+                            throw new Error(falhaDeConexao
+                                ? 'As fontes de consulta do CNPJ estão temporariamente indisponíveis. Confira a conexão com a internet ou tente novamente mais tarde.'
+                                : 'CNPJ não encontrado nas fontes de consulta disponíveis. Confira o número digitado.');
+                        } finally {
+                            window.clearTimeout(timeoutOpenCnpj);
+                        }
+                    } finally {
+                        window.clearTimeout(timeoutCnpja);
+                    }
+                }
+                if (cnpjInput.value.replace(/\D/g, '') !== cnpj) {
+                    if (consultasCnpjEmAndamento.get(cnpjInput) === cnpj) {
+                        statusEl.className = 'cnpj-status';
+                        statusEl.textContent = '';
+                    }
+                    return;
+                }
                 if (homologacaoBlock) {
                     const nomeInput = homologacaoBlock.querySelector('[name="empresa_nome"]');
                     const respInput = homologacaoBlock.querySelector('[name="empresa_responsavel"]');
@@ -781,14 +1016,40 @@
                     if (nomeFantasiaInput) nomeFantasiaInput.value = data.nome_fantasia || '';
                     if (clienteInput) clienteInput.value = data.nome_fantasia || data.razao_social || '';
                     if (inscricaoEstadualInput) inscricaoEstadualInput.value = data.inscricao_estadual?.[0]?.inscricao_estadual || '';
+                    atualizarTextoTributacao();
                 }
-                statusEl.textContent = 'Dados preenchidos!';
-                setTimeout(() => statusEl.textContent = '', 3000);
+                cnpjInput.dataset.cnpjConsultado = cnpj;
+                statusEl.className = 'cnpj-status';
+                statusEl.innerHTML = 'Dados preenchidos! <button type="button" class="cnpj-retry-btn">Buscar novamente</button>';
+                statusEl.querySelector('.cnpj-retry-btn').addEventListener('click', () => {
+                    delete cnpjInput.dataset.cnpjConsultado;
+                    buscarDadosCNPJ(cnpjInput);
+                });
             } catch (error) {
-                statusEl.textContent = error.message;
-                statusEl.classList.add('error');
+                if (cnpjInput.value.replace(/\D/g, '') !== cnpj) {
+                    statusEl.textContent = '';
+                    statusEl.className = 'cnpj-status';
+                } else {
+                    statusEl.textContent = error.message;
+                    statusEl.className = 'cnpj-status error';
+                }
+            } finally {
+                if (consultasCnpjEmAndamento.get(cnpjInput) === cnpj) consultasCnpjEmAndamento.delete(cnpjInput);
             }
         }
+        document.addEventListener('input', function(e) {
+            const input = e.target;
+            if (!input || !input.classList.contains('mask-cnpj')) return;
+            const cnpjAtual = input.value.replace(/\D/g, '');
+            const statusEl = input.closest('.form-group')?.querySelector('.cnpj-status');
+            if (cnpjAtual.length !== 14 || (input.dataset.cnpjConsultado && input.dataset.cnpjConsultado !== cnpjAtual)) {
+                if (input.dataset.cnpjConsultado !== cnpjAtual) delete input.dataset.cnpjConsultado;
+                if (statusEl) {
+                    statusEl.textContent = '';
+                    statusEl.className = 'cnpj-status';
+                }
+            }
+        });
         document.addEventListener('blur', function(e) {
             if (e.target && e.target.classList.contains('mask-cnpj')) {
                 const cnpj = e.target.value.replace(/\D/g, '');
