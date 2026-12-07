@@ -1003,18 +1003,14 @@
                 } else if (adicaoCnpjBlock) {
                     const razaoSocialInput = adicaoCnpjBlock.querySelector('#cnpj_inc_razao_social');
                     const nomeFantasiaInput = adicaoCnpjBlock.querySelector('#cnpj_inc_nome_fantasia');
-                    const clienteInput = adicaoCnpjBlock.querySelector('#cnpj_rel_cliente');
                     if (razaoSocialInput) razaoSocialInput.value = data.razao_social || '';
                     if (nomeFantasiaInput) nomeFantasiaInput.value = data.nome_fantasia || '';
-                    if (clienteInput) clienteInput.value = data.nome_fantasia || data.razao_social || '';
                 } else if (tributacaoBlock) {
                     const razaoSocialInput = tributacaoBlock.querySelector('#trib_razao_social');
                     const nomeFantasiaInput = tributacaoBlock.querySelector('#trib_nome_fantasia');
-                    const clienteInput = tributacaoBlock.querySelector('#trib_cliente');
                     const inscricaoEstadualInput = tributacaoBlock.querySelector('#trib_inscricao_estadual');
                     if (razaoSocialInput) razaoSocialInput.value = data.razao_social || '';
                     if (nomeFantasiaInput) nomeFantasiaInput.value = data.nome_fantasia || '';
-                    if (clienteInput) clienteInput.value = data.nome_fantasia || data.razao_social || '';
                     if (inscricaoEstadualInput) inscricaoEstadualInput.value = data.inscricao_estadual?.[0]?.inscricao_estadual || '';
                     atualizarTextoTributacao();
                 }
